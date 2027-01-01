@@ -29,6 +29,9 @@
 		CCBE053F18A1F8D0008D203D /* OPMPlugin.m in Sources */ = {isa = PBXBuildFile; fileRef = CCBE053E18A1F8D0008D203D /* OPMPlugin.m */; };
 		CCBE054218A1F96E008D203D /* OPMKeyboard.m in Sources */ = {isa = PBXBuildFile; fileRef = CCBE054118A1F96E008D203D /* OPMKeyboard.m */; };
 		CCE861D318A2F5E600329BE5 /* OPMKeyButtonView.m in Sources */ = {isa = PBXBuildFile; fileRef = CCE861D218A2F5E600329BE5 /* OPMKeyButtonView.m */; };
+		CD0000010000000000000001 /* OPMDeviceManager.m in Sources */ = {isa = PBXBuildFile; fileRef = CD0000010000000000000002 /* OPMDeviceManager.m */; };
+		CD0000010000000000000004 /* OPMProfileStore.m in Sources */ = {isa = PBXBuildFile; fileRef = CD0000010000000000000005 /* OPMProfileStore.m */; };
+		CD0000010000000000000009 /* OPMMacroEditorWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = CD0000010000000000000007 /* OPMMacroEditorWindowController.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -79,6 +82,12 @@
 		CCBE054118A1F96E008D203D /* OPMKeyboard.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = OPMKeyboard.m; sourceTree = "<group>"; };
 		CCE861D118A2F5E600329BE5 /* OPMKeyButtonView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = OPMKeyButtonView.h; sourceTree = "<group>"; };
 		CCE861D218A2F5E600329BE5 /* OPMKeyButtonView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = OPMKeyButtonView.m; sourceTree = "<group>"; };
+		CD0000010000000000000002 /* OPMDeviceManager.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = OPMDeviceManager.m; sourceTree = "<group>"; };
+		CD0000010000000000000003 /* OPMDeviceManager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OPMDeviceManager.h; sourceTree = "<group>"; };
+		CD0000010000000000000005 /* OPMProfileStore.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = OPMProfileStore.m; sourceTree = "<group>"; };
+		CD0000010000000000000006 /* OPMProfileStore.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OPMProfileStore.h; sourceTree = "<group>"; };
+		CD0000010000000000000007 /* OPMMacroEditorWindowController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = OPMMacroEditorWindowController.m; sourceTree = "<group>"; };
+		CD0000010000000000000008 /* OPMMacroEditorWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OPMMacroEditorWindowController.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -155,6 +164,12 @@
 				CCE861D218A2F5E600329BE5 /* OPMKeyButtonView.m */,
 				CCBE054018A1F96E008D203D /* OPMKeyboard.h */,
 				CCBE054118A1F96E008D203D /* OPMKeyboard.m */,
+				CD0000010000000000000003 /* OPMDeviceManager.h */,
+				CD0000010000000000000002 /* OPMDeviceManager.m */,
+				CD0000010000000000000006 /* OPMProfileStore.h */,
+				CD0000010000000000000005 /* OPMProfileStore.m */,
+				CD0000010000000000000008 /* OPMMacroEditorWindowController.h */,
+				CD0000010000000000000007 /* OPMMacroEditorWindowController.m */,
 				CCBE053A18A1F61E008D203D /* OPMKeyButton.h */,
 				CCBE053B18A1F61E008D203D /* OPMKeyButton.m */,
 				CCB11B9018A31068000AECFE /* OPMUpdateQueue.h */,
@@ -309,6 +324,9 @@
 				CCE861D318A2F5E600329BE5 /* OPMKeyButtonView.m in Sources */,
 				CCBE053F18A1F8D0008D203D /* OPMPlugin.m in Sources */,
 				CCBE054218A1F96E008D203D /* OPMKeyboard.m in Sources */,
+				CD0000010000000000000001 /* OPMDeviceManager.m in Sources */,
+				CD0000010000000000000004 /* OPMProfileStore.m in Sources */,
+				CD0000010000000000000009 /* OPMMacroEditorWindowController.m in Sources */,
 				CCBE051A18A1F5F5008D203D /* OPMAppDelegate.m in Sources */,
 				CCA44C4F18A42A8D0073A17B /* OPMKeyboardControlWindowController.m in Sources */,
 				CCBE053C18A1F61E008D203D /* OPMKeyButton.m in Sources */,
@@ -402,7 +420,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 10.9;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
 			};
@@ -435,7 +453,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 10.9;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				SDKROOT = macosx;
 			};
 			name = Release;

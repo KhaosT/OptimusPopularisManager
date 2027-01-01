@@ -7,6 +7,7 @@
 //
 
 #import <XCTest/XCTest.h>
+#import "../OptimusPopularisManager/OPMProfileStore.h"
 
 @interface OptimusPopularisManagerTests : XCTestCase
 
@@ -26,9 +27,61 @@
     [super tearDown];
 }
 
-- (void)testExample
+- (NSString *)uniqueProfileIdentifier
 {
-    XCTFail(@"No implementation for \"%s\"", __PRETTY_FUNCTION__);
+    return [NSString stringWithFormat:@"org.oltica.tests.%@", [[[NSUUID UUID] UUIDString] lowercaseString]];
+}
+
+- (void)removeTestProfile:(NSString *)bundleIdentifier
+{
+    NSURL *applicationSupportURL = [[NSFileManager defaultManager] URLForDirectory:NSApplicationSupportDirectory
+                                                                           inDomain:NSUserDomainMask
+                                                                  appropriateForURL:nil
+                                                                             create:NO
+                                                                              error:nil];
+    NSURL *profileURL = [[applicationSupportURL URLByAppendingPathComponent:@"OptimusPopularisManager" isDirectory:YES]
+                         URLByAppendingPathComponent:@"Profiles" isDirectory:YES];
+    profileURL = [profileURL URLByAppendingPathComponent:bundleIdentifier isDirectory:YES];
+    [[NSFileManager defaultManager] removeItemAtURL:profileURL error:nil];
+}
+
+- (void)testMacroAcceptsExactly32Steps
+{
+    NSString *bundleIdentifier = [self uniqueProfileIdentifier];
+    NSMutableArray<NSString *> *steps = [NSMutableArray array];
+    for (NSUInteger index = 0; index < 32; index++) {
+        [steps addObject:[NSString stringWithFormat:@"KEY:%lu", (unsigned long)index]];
+    }
+
+    NSError *error = nil;
+    BOOL saved = [[OPMProfileStore sharedStore] saveMacroSteps:steps
+                                                        forKey:1
+                                              bundleIdentifier:bundleIdentifier
+                                                         error:&error];
+
+    XCTAssertTrue(saved, @"%@", error);
+    XCTAssertEqual([[OPMProfileStore sharedStore] macroStepsForKey:1 bundleIdentifier:bundleIdentifier error:&error].count, 32u);
+    XCTAssertNil(error);
+    [self removeTestProfile:bundleIdentifier];
+}
+
+- (void)testMacroRejectsMoreThan32Steps
+{
+    NSString *bundleIdentifier = [self uniqueProfileIdentifier];
+    NSMutableArray<NSString *> *steps = [NSMutableArray array];
+    for (NSUInteger index = 0; index < 33; index++) {
+        [steps addObject:[NSString stringWithFormat:@"KEY:%lu", (unsigned long)index]];
+    }
+
+    NSError *error = nil;
+    BOOL saved = [[OPMProfileStore sharedStore] saveMacroSteps:steps
+                                                        forKey:1
+                                              bundleIdentifier:bundleIdentifier
+                                                         error:&error];
+
+    XCTAssertFalse(saved);
+    XCTAssertNotNil(error);
+    [self removeTestProfile:bundleIdentifier];
 }
 
 @end

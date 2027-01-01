@@ -8,6 +8,7 @@
 
 #import "OPMKeyboardControlWindowController.h"
 #import "OPMUpdateQueue.h"
+#import "OPMDeviceManager.h"
 
 @interface OPMKeyboardControlWindowController ()
 @property (weak) IBOutlet NSTextField *commandField;
@@ -36,9 +37,13 @@
 }
 
 - (IBAction)sendCommand:(id)sender {
+    NSData *commandData = [[_commandField stringValue] dataUsingEncoding:NSUTF8StringEncoding];
     [[OPMUpdateQueue sharedQueue]addOperationWithBlock:^{
-        [[NSFileManager defaultManager]removeItemAtPath:@"/Volumes/OptimusDisk/VOPTIMUS/order.sys" error:nil];
-        [[[_commandField stringValue]dataUsingEncoding:NSUTF8StringEncoding] writeToFile:@"/Volumes/OptimusDisk/VOPTIMUS/order.sys" atomically:YES];
+        NSError *error = nil;
+        if (![OPMDeviceManager writeData:commandData toRelativePath:@"order.sys" error:&error] &&
+            ![error.domain isEqualToString:OPMDeviceManagerErrorDomain]) {
+            NSLog(@"Could not send device command: %@", error);
+        }
     }];
 }
 
@@ -57,10 +62,14 @@
     _brightnessField.integerValue = sender.integerValue;
     
     if (endingDrag) {
+        NSString *command = [NSString stringWithFormat:@"b%03li", sender.integerValue];
+        NSData *commandData = [command dataUsingEncoding:NSUTF8StringEncoding];
         [[OPMUpdateQueue sharedQueue]addOperationWithBlock:^{
-            [[NSFileManager defaultManager]removeItemAtPath:@"/Volumes/OptimusDisk/VOPTIMUS/order.sys" error:nil];
-            NSString *command = [NSString stringWithFormat:@"b%03li",sender.integerValue];
-            [[command dataUsingEncoding:NSUTF8StringEncoding] writeToFile:@"/Volumes/OptimusDisk/VOPTIMUS/order.sys" atomically:YES];
+            NSError *error = nil;
+            if (![OPMDeviceManager writeData:commandData toRelativePath:@"order.sys" error:&error] &&
+                ![error.domain isEqualToString:OPMDeviceManagerErrorDomain]) {
+                NSLog(@"Could not update device brightness: %@", error);
+            }
         }];
     }
 }

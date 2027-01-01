@@ -10,9 +10,11 @@
 #import "OPMKeyboardView.h"
 #import "OPMKeyButton.h"
 #import "OPMUpdateQueue.h"
+#import "OPMDeviceManager.h"
 
 @interface OPMKeyboard (){
     NSMutableDictionary     *_keyDictionary;
+    NSMutableDictionary     *_defaultImages;
     NSMutableData           *_layoutData;
     
     OPMKeyboardView         *_keyboardView;
@@ -24,13 +26,14 @@
 
 + (BOOL)isAvailable
 {
-    return [[NSFileManager defaultManager]fileExistsAtPath:@"/Volumes/OptimusDisk/VOPTIMUS/"];
+    return [OPMDeviceManager isAvailable];
 }
 
 - (OPMKeyboard *)initWithType:(NSString *)type
 {
     if (self = [super init]) {
         _keyDictionary = [[NSMutableDictionary alloc]init];
+        _defaultImages = [[NSMutableDictionary alloc]init];
         _layoutData = [[NSMutableData alloc]init];
         if (![[NSUserDefaults standardUserDefaults]boolForKey:@"isStatic"]) {
             for (int i = 0; i<114; i++) {
@@ -53,6 +56,7 @@
             }
             OPMKeyButton *button = [[OPMKeyButton alloc]initWithButtonIndex:keyIndex size:NSSizeFromString([obj objectForKey:@"screenSize"]) dataSize:dataSize];
             [button setText:[[[_keyDictionary objectForKey:@"defaultLayout"] objectForKey:key] objectForKey:@"keyName"]];
+            [_defaultImages setObject:[button currentImage] forKey:key];
             [obj setObject:button forKey:@"button"];
         }
         _keyboardView = [[OPMKeyboardView alloc]initWithKeyboard:self Dictionary:_keyDictionary];
@@ -67,9 +71,13 @@
 
 - (void)updateLayoutFile
 {
+    NSData *layoutData = [_layoutData copy];
     [[OPMUpdateQueue sharedQueue]addOperationWithBlock:^{
-        [[NSFileManager defaultManager]removeItemAtPath:@"/Volumes/OptimusDisk/VOPTIMUS/layout.sys" error:nil];
-        [_layoutData writeToFile:@"/Volumes/OptimusDisk/VOPTIMUS/layout.sys" atomically:YES];
+        NSError *error = nil;
+        if (![OPMDeviceManager writeData:layoutData toRelativePath:@"layout.sys" error:&error] &&
+            ![error.domain isEqualToString:OPMDeviceManagerErrorDomain]) {
+            NSLog(@"Could not write keyboard layout: %@", error);
+        }
     }];
 }
 
@@ -79,6 +87,22 @@
         OPMKeyButton *button = [[[_keyDictionary objectForKey:@"screenSizes"] objectForKey:index]objectForKey:@"button"];
         [button setImage:image];
     }
+}
+
+- (void)resetButtonImages
+{
+    [_defaultImages enumerateKeysAndObjectsUsingBlock:^(NSString *index, NSImage *image, BOOL *stop) {
+        OPMKeyButton *button = [[[_keyDictionary objectForKey:@"screenSizes"] objectForKey:index] objectForKey:@"button"];
+        [button setImage:image];
+    }];
+}
+
+- (void)syncCurrentImages
+{
+    [[[_keyDictionary objectForKey:@"screenSizes"] allKeys] enumerateObjectsUsingBlock:^(NSString *index, NSUInteger idx, BOOL *stop) {
+        OPMKeyButton *button = [[[_keyDictionary objectForKey:@"screenSizes"] objectForKey:index] objectForKey:@"button"];
+        [button setImage:[button currentImage]];
+    }];
 }
 
 @end

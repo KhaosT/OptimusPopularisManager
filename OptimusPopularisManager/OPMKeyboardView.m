@@ -10,6 +10,7 @@
 #import "OPMKeyboard.h"
 #import "OPMKeyButtonView.h"
 #import "OPMKeyButton.h"
+#import "OPMProfileStore.h"
 
 @interface OPMKeyboardView (){
     NSMutableDictionary *_keyImageDict;
@@ -44,6 +45,14 @@
             [button setImageScaling:NSImageScaleAxesIndependently];
             [button setTarget:self];
             [button setAction:@selector(updateButton:)];
+            NSMenu *keyMenu = [[NSMenu alloc] initWithTitle:@""];
+            NSMenuItem *editMacroItem = [[NSMenuItem alloc] initWithTitle:@"Edit Macro…"
+                                                                   action:@selector(editMacroForKey:)
+                                                            keyEquivalent:@""];
+            editMacroItem.target = self;
+            editMacroItem.representedObject = @(keyIndex);
+            [keyMenu addItem:editMacroItem];
+            button.menu = keyMenu;
             OPMKeyButton *keyButton = [[[dict objectForKey:@"screenSizes"] objectForKey:key] objectForKey:@"button"];
             button.image = [keyButton currentImage];
             [self addSubview:button];
@@ -55,6 +64,26 @@
 
 - (void)updateButton:(NSImageView *)sender {
     [_keyboard updateButton:[NSString stringWithFormat:@"%li",(long)sender.tag] withImage:sender.image];
+    [[NSNotificationCenter defaultCenter] postNotificationName:OPMKeyboardImageDidChangeNotification
+                                                        object:self
+                                                      userInfo:@{@"key": @(sender.tag), @"image": sender.image}];
+}
+
+- (void)refreshImages
+{
+    for (NSView *subview in self.subviews) {
+        if ([subview isKindOfClass:[NSImageView class]] && subview.tag > 0) {
+            OPMKeyButton *keyButton = _keyImageDict[[NSString stringWithFormat:@"%ld", (long)subview.tag]];
+            ((NSImageView *)subview).image = [keyButton currentImage];
+        }
+    }
+}
+
+- (void)editMacroForKey:(NSMenuItem *)sender
+{
+    [[NSNotificationCenter defaultCenter] postNotificationName:OPMKeyboardMacroEditRequestedNotification
+                                                        object:self
+                                                      userInfo:@{@"key": sender.representedObject}];
 }
 
 - (id)initWithFrame:(NSRect)frame

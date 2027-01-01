@@ -8,6 +8,7 @@
 
 #import "OPMKeyButton.h"
 #import "OPMUpdateQueue.h"
+#import "OPMDeviceManager.h"
 
 @interface OPMKeyButton (){
     OPMPlugin    *_plugin;
@@ -16,6 +17,7 @@
     NSImage      *_currentImage;
     
     NSInteger    _dataSize;
+    NSUInteger   _imageUpdateGeneration;
 }
 
 @property (readwrite,nonatomic) NSInteger index;
@@ -83,7 +85,11 @@
     if (!newImage) {
         return;
     }
-    _currentImage = newImage;
+    NSUInteger generation;
+    @synchronized (self) {
+        _currentImage = newImage;
+        generation = ++_imageUpdateGeneration;
+    }
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         NSImage *image = [self prepareImageForDisplay:newImage size:_size];
         NSBitmapImageRep *bitmapImageRep = [[NSBitmapImageRep alloc] initWithData:[image TIFFRepresentation]];
@@ -109,14 +115,16 @@
         }
         
         [[OPMUpdateQueue sharedQueue]addOperationWithBlock:^{
-            NSError *err;
-            
-            [[NSFileManager defaultManager]removeItemAtPath:[NSString stringWithFormat:@"/Volumes/OptimusDisk/VOPTIMUS/dynamic/%03ld.sys",(long)_index] error:&err];
-            if (err) {
-                NSLog(@"%@",err);
+            @synchronized (self) {
+                if (generation != _imageUpdateGeneration) {
+                    return;
+                }
             }
-            if (![imageData writeToFile:[NSString stringWithFormat:@"/Volumes/OptimusDisk/VOPTIMUS/dynamic/%03ld.sys",(long)_index] atomically:YES]) {
-                NSLog(@"WriteFailed");
+            NSError *error = nil;
+            NSString *relativePath = [NSString stringWithFormat:@"dynamic/%03ld.sys", (long)_index];
+            if (![OPMDeviceManager writeData:imageData toRelativePath:relativePath error:&error] &&
+                ![error.domain isEqualToString:OPMDeviceManagerErrorDomain]) {
+                NSLog(@"Could not update key %ld: %@", (long)_index, error);
             }
         }];
     });
