@@ -1,0 +1,50 @@
+name: macOS app build
+
+on:
+  push:
+    branches:
+      - "feature/**"
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build app
+        run: |
+          xcodebuild \
+            -project OptimusPopularisManager.xcodeproj \
+            -target OptimusPopularisManager \
+            -configuration Release \
+            -derivedDataPath "$RUNNER_TEMP/OptimusPopularisManager" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package app
+        run: |
+          APP_PATH="$RUNNER_TEMP/OptimusPopularisManager/Build/Products/Release/OptimusPopularisManager.app"
+          test -d "$APP_PATH"
+          codesign --force --deep --sign - "$APP_PATH"
+          open -n "$APP_PATH"
+          APP_PID=""
+          for attempt in {1..15}; do
+            APP_PID="$(pgrep -x OptimusPopularisManager || true)"
+            if [ -n "$APP_PID" ]; then
+              break
+            fi
+            sleep 1
+          done
+          test -n "$APP_PID"
+          kill -TERM "$APP_PID"
+          ditto -c -k --keepParent "$APP_PATH" "$RUNNER_TEMP/OptimusPopularisManager-macOS.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OptimusPopularisManager-macOS
+          path: ${{ runner.temp }}/OptimusPopularisManager-macOS.zip
+          if-no-files-found: error

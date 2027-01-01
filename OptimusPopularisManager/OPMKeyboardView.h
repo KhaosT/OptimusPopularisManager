@@ -12,5 +12,6 @@
 @interface OPMKeyboardView : NSView
 
 - (OPMKeyboardView *)initWithKeyboard:(OPMKeyboard *)keyboard Dictionary:(NSDictionary *)dict;
+- (void)refreshImages;
 
 @end
