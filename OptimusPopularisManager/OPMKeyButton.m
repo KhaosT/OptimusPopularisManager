@@ -91,10 +91,10 @@
         generation = ++_imageUpdateGeneration;
     }
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
-        NSImage *image = [self prepareImageForDisplay:newImage size:_size];
+        NSImage *image = [self prepareImageForDisplay:newImage size:self->_size];
         NSBitmapImageRep *bitmapImageRep = [[NSBitmapImageRep alloc] initWithData:[image TIFFRepresentation]];
         NSData *data = [NSData dataWithBytes:bitmapImageRep.bitmapData length:[bitmapImageRep pixelsWide]*[bitmapImageRep pixelsHigh]*[bitmapImageRep samplesPerPixel]*sizeof(unsigned char)];
-        NSMutableData *imageData = [[NSMutableData alloc]initWithLength:_dataSize];
+        NSMutableData *imageData = [[NSMutableData alloc]initWithLength:self->_dataSize];
         
         if (bitmapImageRep.hasAlpha) {
             NSData *myData = data;
@@ -116,15 +116,15 @@
         
         [[OPMUpdateQueue sharedQueue]addOperationWithBlock:^{
             @synchronized (self) {
-                if (generation != _imageUpdateGeneration) {
+                if (generation != self->_imageUpdateGeneration) {
                     return;
                 }
             }
             NSError *error = nil;
-            NSString *relativePath = [NSString stringWithFormat:@"dynamic/%03ld.sys", (long)_index];
+            NSString *relativePath = [NSString stringWithFormat:@"dynamic/%03ld.sys", (long)self->_index];
             if (![OPMDeviceManager writeData:imageData toRelativePath:relativePath error:&error] &&
                 ![error.domain isEqualToString:OPMDeviceManagerErrorDomain]) {
-                NSLog(@"Could not update key %ld: %@", (long)_index, error);
+                NSLog(@"Could not update key %ld: %@", (long)self->_index, error);
             }
         }];
     });
