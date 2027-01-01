@@ -140,6 +140,16 @@
                                    context:nil
                                      hints:nil];
 
+    NSSize sourceSize = sourceImageRep.size;
+    if (sourceSize.width <= 0 || sourceSize.height <= 0) {
+        sourceSize = size;
+    }
+    CGFloat scale = MIN(size.width / sourceSize.width, size.height / sourceSize.height);
+    NSSize drawingSize = NSMakeSize(sourceSize.width * scale, sourceSize.height * scale);
+    NSRect drawingRect = NSMakeRect((size.width - drawingSize.width) / 2.0,
+                                    (size.height - drawingSize.height) / 2.0,
+                                    drawingSize.width,
+                                    drawingSize.height);
     
     targetImage = [[NSImage alloc] initWithSize:size];
     
@@ -155,12 +165,9 @@
     [targetImage lockFocus];
     [rot concat];
     
-    NSPoint corner = NSMakePoint(-size.width / 2., -size.height / 2.);
-    NSRect rect = NSMakeRect(corner.x, corner.y, size.width, size.height);
-
     [[NSColor whiteColor]setFill];
     NSRectFill(targetFrame);
-    [sourceImageRep drawInRect: rect];
+    [sourceImageRep drawInRect:drawingRect];
     [targetImage unlockFocus];
     
     return targetImage;
