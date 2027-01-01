@@ -18,8 +18,7 @@
 {
     self = [super initWithFrame:frame];
     if (self) {
-        [self registerForDraggedTypes:[NSImage imagePasteboardTypes]];
-        [self registerForDraggedTypes:@[NSFilenamesPboardType]];
+        [self registerForDraggedTypes:[[NSImage imageTypes] arrayByAddingObject:NSPasteboardTypeFileURL]];
         // Initialization code here.
     }
     return self;
@@ -46,15 +45,25 @@
     /*------------------------------------------------------
      method that should handle the drop data
      --------------------------------------------------------*/
-    if ( [sender draggingSource] != self ) {       
+    if ([sender draggingSource] != self) {
         //set the image using the best representation we can get from the pasteboard
-        if([NSImage canInitWithPasteboard: [sender draggingPasteboard]]) {
-            NSImage *newImage = [[NSImage alloc] initWithPasteboard: [sender draggingPasteboard]];
-            [self setImage:newImage];
+        NSPasteboard *pasteboard = [sender draggingPasteboard];
+        NSImage *newImage = nil;
+        if ([NSImage canInitWithPasteboard:pasteboard]) {
+            newImage = [[NSImage alloc] initWithPasteboard:pasteboard];
+        } else {
+            NSURL *fileURL = [NSURL URLFromPasteboard:pasteboard];
+            if (fileURL.isFileURL) {
+                newImage = [[NSImage alloc] initWithContentsOfURL:fileURL];
+            }
+        }
+        if (newImage) {
+            self.image = newImage;
+            [NSApp sendAction:self.action to:self.target from:self];
+            return YES;
         }
     }
-    
-    return YES;
+    return NO;
 }
 
 - (BOOL)prepareForDragOperation:(id <NSDraggingInfo>)sender
@@ -65,7 +74,9 @@
     //finished with the drag so remove any highlighting
     
     //check to see if we can accept the data
-    return [NSImage canInitWithPasteboard: [sender draggingPasteboard]];
+    NSPasteboard *pasteboard = [sender draggingPasteboard];
+    NSURL *fileURL = [NSURL URLFromPasteboard:pasteboard];
+    return [NSImage canInitWithPasteboard:pasteboard] || fileURL.isFileURL;
 }
 
 - (NSDragOperation)draggingEntered:(id <NSDraggingInfo>)sender
@@ -75,7 +86,9 @@
      --------------------------------------------------------*/
     
     // Check if the pasteboard contains image data and source/user wants it copied
-    if ( [NSImage canInitWithPasteboard:[sender draggingPasteboard]] &&
+    NSPasteboard *pasteboard = [sender draggingPasteboard];
+    NSURL *fileURL = [NSURL URLFromPasteboard:pasteboard];
+    if (([NSImage canInitWithPasteboard:pasteboard] || fileURL.isFileURL) &&
         [sender draggingSourceOperationMask] &
         NSDragOperationCopy ) {
         
@@ -86,7 +99,7 @@
         [sender enumerateDraggingItemsWithOptions:NSDraggingItemEnumerationConcurrent
                                           forView:self
                                           classes:[NSArray arrayWithObject:[NSPasteboardItem class]]
-                                    searchOptions:nil
+                                    searchOptions:@{}
                                        usingBlock:^(NSDraggingItem *draggingItem, NSInteger idx, BOOL *stop) {
                                            
                                            /* Only resize a fragging item if it originated from one of our windows.  To do this,

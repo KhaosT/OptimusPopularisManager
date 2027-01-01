@@ -21,8 +21,7 @@ image profiles and a local editor for 32-step macro definitions.
   manually or automatically when the active application changes.
 - Edit a macro definition for a key, enter steps manually, or record keyboard
   shortcuts while the recorder is focused. The editor allows up to 32 lines.
-- Adjust keyboard brightness and send a device command from the Control
-  window.
+- Adjust keyboard brightness from the main keyboard window.
 
 Images and macro definitions are stored locally under:
 
@@ -122,8 +121,9 @@ These are development artifacts, not signed/notarized release installers.
 ## First use
 
 1. Connect the keyboard and wait for its storage volume to appear in Finder.
-2. Launch the app. The keyboard layout window opens even when the device is
-   disconnected; its status shows whether storage is available.
+2. Launch the app. The single keyboard window opens even when the device is
+    disconnected; its status shows whether storage is available. Device actions
+    such as brightness and writing key images need the connected keyboard.
 3. Drag an image onto a key, or right-click a key and choose **Import image,
    GIF, or video (first frame)…**.
 4. Add an application profile with **Add app profile…**. Select a profile in
@@ -132,6 +132,8 @@ These are development artifacts, not signed/notarized release installers.
 5. Right-click a key and choose **Edit Macro…** to create or record a local
    macro definition.
 
+When the keyboard is disconnected, you can still try the app's local UI,
+profiles, and macro editor, but changes cannot be written to the device.
 Device writes, brightness commands, frame appearance/orientation, and macro
 transfer still need to be tested with the physical keyboard. In particular,
 GIF/video import only writes a static image; it does not animate the display.

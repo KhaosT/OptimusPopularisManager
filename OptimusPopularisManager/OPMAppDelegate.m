@@ -8,19 +8,22 @@
 
 #import "OPMAppDelegate.h"
 #import "OPMKeyboard.h"
-#import "OPMKeyboardControlWindowController.h"
 #import "OPMKeyboardView.h"
 #import "OPMProfileStore.h"
 #import "OPMMacroEditorWindowController.h"
+#import "OPMDeviceManager.h"
+#import "OPMUpdateQueue.h"
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 @interface OPMAppDelegate (){
     OPMKeyboard *_keyboard;
     OPMKeyboardView *_keyboardView;
-    OPMKeyboardControlWindowController *_keyboardControl;
     OPMProfileStore *_profileStore;
     NSPopUpButton *_profilePopup;
     NSButton *_automaticProfileSwitchingButton;
     NSTextField *_deviceStatusField;
+    NSTextField *_brightnessField;
+    NSSlider *_brightnessSlider;
     NSString *_selectedProfileBundleIdentifier;
     NSString *_lastActiveApplicationBundleIdentifier;
     NSMutableArray<OPMMacroEditorWindowController *> *_macroEditorControllers;
@@ -59,30 +62,28 @@
                                                            selector:@selector(deviceMountChanged:)
                                                                name:NSWorkspaceDidUnmountNotification
                                                              object:nil];
-    _keyboardControl = [[OPMKeyboardControlWindowController alloc]initWithWindowNibName:@"OPMKeyboardControlWindowController"];
-    [_keyboardControl showWindow:nil];
 }
 
 - (void)installProfileControls
 {
     NSRect windowFrame = _window.frame;
-    windowFrame.size.height += 40;
+    windowFrame.size.height += 86;
     [_window setFrame:windowFrame display:YES];
 
-    _profilePopup = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(14, 518, 240, 26) pullsDown:NO];
+    _profilePopup = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(14, 562, 240, 26) pullsDown:NO];
     _profilePopup.target = self;
     _profilePopup.action = @selector(profileSelectionChanged:);
     [_window.contentView addSubview:_profilePopup];
 
-    _automaticProfileSwitchingButton = [[NSButton alloc] initWithFrame:NSMakeRect(270, 517, 190, 28)];
-    _automaticProfileSwitchingButton.buttonType = NSSwitchButton;
+    _automaticProfileSwitchingButton = [[NSButton alloc] initWithFrame:NSMakeRect(270, 561, 190, 28)];
+    _automaticProfileSwitchingButton.buttonType = NSButtonTypeSwitch;
     _automaticProfileSwitchingButton.title = @"Switch with active app";
     _automaticProfileSwitchingButton.state = NSControlStateValueOn;
     _automaticProfileSwitchingButton.target = self;
     _automaticProfileSwitchingButton.action = @selector(automaticProfileSwitchingChanged:);
     [_window.contentView addSubview:_automaticProfileSwitchingButton];
 
-    _deviceStatusField = [[NSTextField alloc] initWithFrame:NSMakeRect(460, 519, 170, 22)];
+    _deviceStatusField = [[NSTextField alloc] initWithFrame:NSMakeRect(460, 563, 170, 22)];
     _deviceStatusField.editable = NO;
     _deviceStatusField.bezeled = NO;
     _deviceStatusField.drawsBackground = NO;
@@ -90,12 +91,35 @@
     [_window.contentView addSubview:_deviceStatusField];
     [self updateDeviceStatus];
 
-    NSButton *addApplicationButton = [[NSButton alloc] initWithFrame:NSMakeRect(640, 517, 140, 28)];
+    NSButton *addApplicationButton = [[NSButton alloc] initWithFrame:NSMakeRect(640, 561, 140, 28)];
     addApplicationButton.title = @"Add app profile…";
     addApplicationButton.bezelStyle = NSBezelStyleRounded;
     addApplicationButton.target = self;
     addApplicationButton.action = @selector(addApplicationProfile:);
     [_window.contentView addSubview:addApplicationButton];
+
+    NSTextField *brightnessLabel = [[NSTextField alloc] initWithFrame:NSMakeRect(14, 527, 95, 20)];
+    brightnessLabel.stringValue = @"Brightness";
+    brightnessLabel.editable = NO;
+    brightnessLabel.bezeled = NO;
+    brightnessLabel.drawsBackground = NO;
+    [_window.contentView addSubview:brightnessLabel];
+
+    _brightnessSlider = [[NSSlider alloc] initWithFrame:NSMakeRect(104, 525, 240, 24)];
+    _brightnessSlider.minValue = 0;
+    _brightnessSlider.maxValue = 100;
+    _brightnessSlider.integerValue = 50;
+    _brightnessSlider.continuous = NO;
+    _brightnessSlider.target = self;
+    _brightnessSlider.action = @selector(updateBrightness:);
+    [_window.contentView addSubview:_brightnessSlider];
+
+    _brightnessField = [[NSTextField alloc] initWithFrame:NSMakeRect(350, 527, 40, 20)];
+    _brightnessField.stringValue = @"50";
+    _brightnessField.editable = NO;
+    _brightnessField.bezeled = NO;
+    _brightnessField.drawsBackground = NO;
+    [_window.contentView addSubview:_brightnessField];
 
     [self rebuildProfilePopup];
 }
@@ -153,7 +177,14 @@
     panel.canChooseFiles = YES;
     panel.canChooseDirectories = NO;
     panel.treatsFilePackagesAsDirectories = NO;
-    panel.allowedFileTypes = @[@"app"];
+    if (@available(macOS 12.0, *)) {
+        panel.allowedContentTypes = @[UTTypeApplication];
+    } else {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+        panel.allowedFileTypes = @[@"app"];
+#pragma clang diagnostic pop
+    }
     panel.prompt = @"Add Profile";
     if ([panel runModal] != NSModalResponseOK || !panel.URL) {
         return;
@@ -201,6 +232,20 @@
     BOOL connected = [OPMKeyboard isAvailable];
     _deviceStatusField.stringValue = connected ? @"Optimus Popularis connected" : @"Optimus Popularis not connected";
     _deviceStatusField.textColor = connected ? [NSColor systemGreenColor] : [NSColor secondaryLabelColor];
+}
+
+- (IBAction)updateBrightness:(NSSlider *)sender
+{
+    NSInteger brightness = sender.integerValue;
+    _brightnessField.integerValue = brightness;
+    NSData *commandData = [[NSString stringWithFormat:@"b%03ld", (long)brightness] dataUsingEncoding:NSUTF8StringEncoding];
+    [[OPMUpdateQueue sharedQueue] addOperationWithBlock:^{
+        NSError *error = nil;
+        if (![OPMDeviceManager writeData:commandData toRelativePath:@"order.sys" error:&error] &&
+            ![error.domain isEqualToString:OPMDeviceManagerErrorDomain]) {
+            NSLog(@"Could not update device brightness: %@", error);
+        }
+    }];
 }
 
 - (void)keyboardImageDidChange:(NSNotification *)notification
