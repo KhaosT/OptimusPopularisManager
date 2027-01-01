@@ -19,11 +19,20 @@ jobs:
         run: |
           xcodebuild \
             -project OptimusPopularisManager.xcodeproj \
-            -target OptimusPopularisManager \
+            -scheme OptimusPopularisManager \
             -configuration Release \
+            -destination 'generic/platform=macOS' \
             -derivedDataPath "$RUNNER_TEMP/OptimusPopularisManager" \
             CODE_SIGNING_ALLOWED=NO \
             build
+          xcodebuild \
+            -project OptimusPopularisManager.xcodeproj \
+            -scheme OptimusPopularisManager \
+            -configuration Debug \
+            -destination 'platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/OptimusPopularisManager" \
+            CODE_SIGNING_ALLOWED=NO \
+            test
 
       - name: Package app
         run: |
