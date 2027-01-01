@@ -13,5 +13,7 @@
 
 - (OPMKeyboardView *)initWithKeyboard:(OPMKeyboard *)keyboard Dictionary:(NSDictionary *)dict;
 - (void)refreshImages;
+- (void)selectKeyIndex:(NSInteger)keyIndex;
+- (void)importMediaForKeyIndex:(NSInteger)keyIndex;
 
 @end

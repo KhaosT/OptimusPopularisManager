@@ -44,7 +44,6 @@
                 [_layoutData appendBytes:"\x00" length:1];
             }
         }
-        [self updateLayoutFile];
         _keyDictionary = [NSMutableDictionary dictionaryWithContentsOfFile:[[NSBundle mainBundle]pathForResource:type ofType:@"plist"]];
         for (int i = 78; i>0; i--) {
             NSString *key = [NSString stringWithFormat:@"%i",i];
@@ -93,7 +92,7 @@
 {
     [_defaultImages enumerateKeysAndObjectsUsingBlock:^(NSString *index, NSImage *image, BOOL *stop) {
         OPMKeyButton *button = [[[_keyDictionary objectForKey:@"screenSizes"] objectForKey:index] objectForKey:@"button"];
-        [button setImage:image];
+        [button setImageLocally:image];
     }];
 }
 

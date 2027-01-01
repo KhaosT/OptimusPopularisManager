@@ -1,8 +1,9 @@
 # Optimus Popularis Manager
 
-Optimus Popularis Manager is a macOS app for arranging images on the
-Optimus Popularis keyboard's key displays. It also provides per-application
-image profiles and a local editor for 32-step macro definitions.
+Optimus Popularis Manager is a macOS configurator for the Optimus Popularis
+keyboard. Its main window has a profile list on the left, the keyboard layout
+in the center, and a contextual inspector on the right for the selected key,
+profile, and macro draft.
 
 > **Important:** GIFs and videos are currently imported as a single still
 > frame. Macro definitions are saved on the Mac and are not yet sent to the
@@ -12,6 +13,8 @@ image profiles and a local editor for 32-step macro definitions.
 ## What the app can do
 
 - Show a visual layout of the keyboard's 78 display keys.
+- Select a key in the layout to reveal its image and macro actions in the
+  right-hand inspector. Right-click a key for the same contextual actions.
 - Set a key image by dragging an image onto the key.
 - Import PNG, JPEG, GIF, TIFF, BMP, HEIC, MOV, MP4, or M4V from a key's
   right-click menu. GIFs use their first frame; videos use a frame at the
@@ -22,6 +25,10 @@ image profiles and a local editor for 32-step macro definitions.
 - Edit a macro definition for a key, enter steps manually, or record keyboard
   shortcuts while the recorder is focused. The editor allows up to 32 lines.
 - Adjust keyboard brightness from the main keyboard window.
+
+The inspector also includes **Theme** and **Strip** sections to reflect the
+keyboard configurator layout; these sections are visibly marked as not yet
+available.
 
 Images and macro definitions are stored locally under:
 
@@ -121,22 +128,38 @@ These are development artifacts, not signed/notarized release installers.
 ## First use
 
 1. Connect the keyboard and wait for its storage volume to appear in Finder.
-2. Launch the app. The single keyboard window opens even when the device is
-    disconnected; its status shows whether storage is available. Device actions
-    such as brightness and writing key images need the connected keyboard.
-3. Drag an image onto a key, or right-click a key and choose **Import image,
-   GIF, or video (first frame)…**.
-4. Add an application profile with **Add app profile…**. Select a profile in
-   the menu, or enable **Switch with active app** to switch profiles when
-   focus changes to another application.
-5. Right-click a key and choose **Edit Macro…** to create or record a local
-   macro definition.
+2. Launch the app. The configurator window opens even when the device is
+   disconnected. Its status reports whether a mounted volume contains
+   `VOPTIMUS`; this confirms storage detection, not that the keyboard firmware
+   accepted a command.
+3. Click a key to select it. Use **Загрузить изображение…** in the inspector,
+   or right-click it and choose **Загрузить изображение, GIF или видео
+   (первый кадр)…**. A click selects the key; it does not start a drag.
+4. First test with one harmless PNG on a key whose display you can easily
+   identify. The app writes the converted fixed-size image file to the
+   keyboard volume. Check the status message for a successful file write, then
+   verify the physical key display yourself. Image orientation, colors, and
+   whether this firmware consumes that file format still require confirmation
+   on the device.
+5. Press **Отправить всё** to rewrite `layout.sys` and resend the current
+   profile's key images. Use this after reconnecting if you want to retry the
+   current configuration. The status shows file-write success or an error; it
+   cannot read back whether the screens updated.
+6. Test the brightness slider separately and confirm the physical result.
+   Avoid relying on the local macro editor: its definitions are not sent to or
+   executed by the keyboard.
+7. Use **＋ Добавить приложение…** in the left profile list to add a profile.
+   Select a profile there, or enable **Переключать по активному приложению**
+   in the **Профиль** inspector to switch automatically.
+8. Select a key and choose **Настроить макрос…** in the inspector, or
+   right-click the key, to create or record a local macro definition.
 
 When the keyboard is disconnected, you can still try the app's local UI,
 profiles, and macro editor, but changes cannot be written to the device.
-Device writes, brightness commands, frame appearance/orientation, and macro
-transfer still need to be tested with the physical keyboard. In particular,
-GIF/video import only writes a static image; it does not animate the display.
+Device writes, brightness commands, frame appearance/orientation, and whether
+the current firmware consumes the written files need to be tested with the
+physical keyboard. In particular, GIF/video import only writes a static image;
+it does not animate the display.
 
 ## Current limitations and follow-up
 

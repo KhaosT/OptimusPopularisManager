@@ -7,6 +7,7 @@
 
 NSString * const OPMKeyboardImageDidChangeNotification = @"OPMKeyboardImageDidChangeNotification";
 NSString * const OPMKeyboardMacroEditRequestedNotification = @"OPMKeyboardMacroEditRequestedNotification";
+NSString * const OPMKeyboardKeySelectedNotification = @"OPMKeyboardKeySelectedNotification";
 NSString * const OPMDefaultProfileIdentifier = @"__default__";
 
 @interface OPMProfileStore ()
