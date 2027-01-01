@@ -11,6 +11,7 @@
 #import "OPMKeyButtonView.h"
 #import "OPMKeyButton.h"
 #import "OPMProfileStore.h"
+#import "OPMMediaImporter.h"
 
 @interface OPMKeyboardView (){
     NSMutableDictionary *_keyImageDict;
@@ -46,6 +47,13 @@
             [button setTarget:self];
             [button setAction:@selector(updateButton:)];
             NSMenu *keyMenu = [[NSMenu alloc] initWithTitle:@""];
+            NSMenuItem *importMediaItem = [[NSMenuItem alloc] initWithTitle:@"Import image, GIF, or video (first frame)…"
+                                                                     action:@selector(importMediaForKey:)
+                                                              keyEquivalent:@""];
+            importMediaItem.target = self;
+            importMediaItem.representedObject = @(keyIndex);
+            [keyMenu addItem:importMediaItem];
+            [keyMenu addItem:[NSMenuItem separatorItem]];
             NSMenuItem *editMacroItem = [[NSMenuItem alloc] initWithTitle:@"Edit Macro…"
                                                                    action:@selector(editMacroForKey:)
                                                             keyEquivalent:@""];
@@ -84,6 +92,37 @@
     [[NSNotificationCenter defaultCenter] postNotificationName:OPMKeyboardMacroEditRequestedNotification
                                                         object:self
                                                       userInfo:@{@"key": sender.representedObject}];
+}
+
+- (void)importMediaForKey:(NSMenuItem *)sender
+{
+    NSOpenPanel *panel = [NSOpenPanel openPanel];
+    panel.canChooseFiles = YES;
+    panel.canChooseDirectories = NO;
+    panel.allowedFileTypes = @[@"png", @"jpg", @"jpeg", @"gif", @"tif", @"tiff", @"bmp", @"heic", @"mov", @"mp4", @"m4v"];
+    panel.prompt = @"Import";
+    if ([panel runModal] != NSModalResponseOK || !panel.URL) {
+        return;
+    }
+
+    NSError *error = nil;
+    NSImage *image = [OPMMediaImporter imageForMediaAtURL:panel.URL error:&error];
+    if (!image) {
+        NSAlert *alert = [NSAlert new];
+        alert.messageText = @"Could not import media";
+        alert.informativeText = error.localizedDescription ?: @"The selected file could not be decoded.";
+        [alert runModal];
+        return;
+    }
+
+    NSInteger keyIndex = [sender.representedObject integerValue];
+    for (NSView *subview in self.subviews) {
+        if ([subview isKindOfClass:[NSImageView class]] && subview.tag == keyIndex) {
+            ((NSImageView *)subview).image = image;
+            [self updateButton:(NSImageView *)subview];
+            return;
+        }
+    }
 }
 
 - (id)initWithFrame:(NSRect)frame

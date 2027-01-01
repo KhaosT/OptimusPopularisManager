@@ -32,6 +32,9 @@
 		CD0000010000000000000001 /* OPMDeviceManager.m in Sources */ = {isa = PBXBuildFile; fileRef = CD0000010000000000000002 /* OPMDeviceManager.m */; };
 		CD0000010000000000000004 /* OPMProfileStore.m in Sources */ = {isa = PBXBuildFile; fileRef = CD0000010000000000000005 /* OPMProfileStore.m */; };
 		CD0000010000000000000009 /* OPMMacroEditorWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = CD0000010000000000000007 /* OPMMacroEditorWindowController.m */; };
+		CD0000010000000000000010 /* OPMMediaImporter.m in Sources */ = {isa = PBXBuildFile; fileRef = CD0000010000000000000015 /* OPMMediaImporter.m */; };
+		CD0000010000000000000017 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CD0000010000000000000018 /* AVFoundation.framework */; };
+		CD0000010000000000000019 /* CoreMedia.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CD0000010000000000000020 /* CoreMedia.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -88,6 +91,10 @@
 		CD0000010000000000000006 /* OPMProfileStore.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OPMProfileStore.h; sourceTree = "<group>"; };
 		CD0000010000000000000007 /* OPMMacroEditorWindowController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = OPMMacroEditorWindowController.m; sourceTree = "<group>"; };
 		CD0000010000000000000008 /* OPMMacroEditorWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OPMMacroEditorWindowController.h; sourceTree = "<group>"; };
+		CD0000010000000000000011 /* OPMMediaImporter.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OPMMediaImporter.h; sourceTree = "<group>"; };
+		CD0000010000000000000015 /* OPMMediaImporter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = OPMMediaImporter.m; sourceTree = "<group>"; };
+		CD0000010000000000000018 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+		CD0000010000000000000020 /* CoreMedia.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMedia.framework; path = System/Library/Frameworks/CoreMedia.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -96,6 +103,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				CCBE050718A1F5F5008D203D /* Cocoa.framework in Frameworks */,
+				CD0000010000000000000017 /* AVFoundation.framework in Frameworks */,
+				CD0000010000000000000019 /* CoreMedia.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -146,6 +155,8 @@
 				CCBE050918A1F5F5008D203D /* AppKit.framework */,
 				CCBE050A18A1F5F5008D203D /* CoreData.framework */,
 				CCBE050B18A1F5F5008D203D /* Foundation.framework */,
+				CD0000010000000000000018 /* AVFoundation.framework */,
+				CD0000010000000000000020 /* CoreMedia.framework */,
 			);
 			name = "Other Frameworks";
 			sourceTree = "<group>";
@@ -170,6 +181,8 @@
 				CD0000010000000000000005 /* OPMProfileStore.m */,
 				CD0000010000000000000008 /* OPMMacroEditorWindowController.h */,
 				CD0000010000000000000007 /* OPMMacroEditorWindowController.m */,
+				CD0000010000000000000011 /* OPMMediaImporter.h */,
+				CD0000010000000000000015 /* OPMMediaImporter.m */,
 				CCBE053A18A1F61E008D203D /* OPMKeyButton.h */,
 				CCBE053B18A1F61E008D203D /* OPMKeyButton.m */,
 				CCB11B9018A31068000AECFE /* OPMUpdateQueue.h */,
@@ -327,6 +340,7 @@
 				CD0000010000000000000001 /* OPMDeviceManager.m in Sources */,
 				CD0000010000000000000004 /* OPMProfileStore.m in Sources */,
 				CD0000010000000000000009 /* OPMMacroEditorWindowController.m in Sources */,
+				CD0000010000000000000010 /* OPMMediaImporter.m in Sources */,
 				CCBE051A18A1F5F5008D203D /* OPMAppDelegate.m in Sources */,
 				CCA44C4F18A42A8D0073A17B /* OPMKeyboardControlWindowController.m in Sources */,
 				CCBE053C18A1F61E008D203D /* OPMKeyButton.m in Sources */,
