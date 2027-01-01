@@ -7,6 +7,7 @@
 
 FOUNDATION_EXPORT NSString * const OPMKeyboardImageDidChangeNotification;
 FOUNDATION_EXPORT NSString * const OPMKeyboardMacroEditRequestedNotification;
+FOUNDATION_EXPORT NSString * const OPMKeyboardKeySelectedNotification;
 FOUNDATION_EXPORT NSString * const OPMDefaultProfileIdentifier;
 
 @interface OPMProfileStore : NSObject

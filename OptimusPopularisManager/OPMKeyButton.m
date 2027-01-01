@@ -9,6 +9,8 @@
 #import "OPMKeyButton.h"
 #import "OPMUpdateQueue.h"
 #import "OPMDeviceManager.h"
+#import <math.h>
+#import <string.h>
 
 @interface OPMKeyButton (){
     OPMPlugin    *_plugin;
@@ -19,6 +21,8 @@
     NSInteger    _dataSize;
     NSUInteger   _imageUpdateGeneration;
 }
+
+- (void)setImage:(NSImage *)newImage writeToDevice:(BOOL)writeToDevice;
 
 @property (readwrite,nonatomic) NSInteger index;
 
@@ -72,7 +76,7 @@
     
     [textContent drawInRect: NSOffsetRect(textRect, 0, 1) withAttributes: textFontAttributes];
     [image unlockFocus];
-    [self setImage:image];
+    [self setImageLocally:image];
 }
 
 -(NSImage *)currentImage
@@ -82,6 +86,16 @@
 
 -(void)setImage:(NSImage *)newImage
 {
+    [self setImage:newImage writeToDevice:YES];
+}
+
+- (void)setImageLocally:(NSImage *)newImage
+{
+    [self setImage:newImage writeToDevice:NO];
+}
+
+- (void)setImage:(NSImage *)newImage writeToDevice:(BOOL)writeToDevice
+{
     if (!newImage) {
         return;
     }
@@ -90,30 +104,19 @@
         _currentImage = newImage;
         generation = ++_imageUpdateGeneration;
     }
+    if (!writeToDevice) {
+        return;
+    }
+
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         NSImage *image = [self prepareImageForDisplay:newImage size:self->_size];
-        NSBitmapImageRep *bitmapImageRep = [[NSBitmapImageRep alloc] initWithData:[image TIFFRepresentation]];
-        NSData *data = [NSData dataWithBytes:bitmapImageRep.bitmapData length:[bitmapImageRep pixelsWide]*[bitmapImageRep pixelsHigh]*[bitmapImageRep samplesPerPixel]*sizeof(unsigned char)];
-        NSMutableData *imageData = [[NSMutableData alloc]initWithLength:self->_dataSize];
-        
-        if (bitmapImageRep.hasAlpha) {
-            NSData *myData = data;
-            const char *bytes = [myData bytes];
-            char *newBytes = malloc(sizeof(char) * [myData length]);
-            unsigned long index = 0;
-            for (int i = 0; i < [myData length]; i++)
-            {
-                if (i%4 != 3) {
-                    newBytes[index] = bytes[i];
-                    index ++;
-                }
-            }
-            [imageData replaceBytesInRange:NSMakeRange(0, index) withBytes:newBytes];
-            free(newBytes);
-        }else{
-            imageData = (NSMutableData *)data;
+        NSError *encodingError = nil;
+        NSData *imageData = [self deviceDataForImage:image error:&encodingError];
+        if (!imageData) {
+            NSLog(@"Could not encode key %ld image: %@", (long)self->_index, encodingError);
+            return;
         }
-        
+
         [[OPMUpdateQueue sharedQueue]addOperationWithBlock:^{
             @synchronized (self) {
                 if (generation != self->_imageUpdateGeneration) {
@@ -153,24 +156,86 @@
     
     targetImage = [[NSImage alloc] initWithSize:size];
     
-    float degrees = 180.0;
-    NSSize maxSize = size;
-
-    NSAffineTransform *rot = [NSAffineTransform transform];
-    [rot rotateByDegrees:degrees];
-    NSAffineTransform *center = [NSAffineTransform transform];
-    [center translateXBy:maxSize.width / 2. yBy:maxSize.height / 2.];
-    [rot appendTransform:center];
-    
     [targetImage lockFocus];
-    [rot concat];
-    
     [[NSColor whiteColor]setFill];
     NSRectFill(targetFrame);
+    NSAffineTransform *rotation = [NSAffineTransform transform];
+    [rotation translateXBy:size.width / 2.0 yBy:size.height / 2.0];
+    [rotation rotateByDegrees:180.0];
+    [rotation translateXBy:-size.width / 2.0 yBy:-size.height / 2.0];
+    [rotation concat];
     [sourceImageRep drawInRect:drawingRect];
     [targetImage unlockFocus];
     
     return targetImage;
+}
+
+- (NSData *)deviceDataForImage:(NSImage *)image error:(NSError **)error
+{
+    NSInteger width = (NSInteger)lrint(_size.width);
+    NSInteger height = (NSInteger)lrint(_size.height);
+    if (!image || width <= 0 || height <= 0 || _dataSize <= 0) {
+        if (error) {
+            *error = [NSError errorWithDomain:NSCocoaErrorDomain
+                                         code:NSFileReadCorruptFileError
+                                     userInfo:@{NSLocalizedDescriptionKey: @"The key image or its display dimensions are invalid."}];
+        }
+        return nil;
+    }
+
+    NSBitmapImageRep *bitmap = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL
+                                                                       pixelsWide:width
+                                                                       pixelsHigh:height
+                                                                    bitsPerSample:8
+                                                                  samplesPerPixel:3
+                                                                         hasAlpha:NO
+                                                                         isPlanar:NO
+                                                                   colorSpaceName:NSDeviceRGBColorSpace
+                                                                      bytesPerRow:0
+                                                                     bitsPerPixel:24];
+    if (!bitmap.bitmapData) {
+        if (error) {
+            *error = [NSError errorWithDomain:NSCocoaErrorDomain
+                                         code:NSFileReadUnknownError
+                                     userInfo:@{NSLocalizedDescriptionKey: @"Could not allocate the keyboard image buffer."}];
+        }
+        return nil;
+    }
+
+    NSGraphicsContext *context = [NSGraphicsContext graphicsContextWithBitmapImageRep:bitmap];
+    [NSGraphicsContext saveGraphicsState];
+    [NSGraphicsContext setCurrentContext:context];
+    [[NSColor whiteColor] setFill];
+    NSRectFill(NSMakeRect(0, 0, width, height));
+    [image drawInRect:NSMakeRect(0, 0, width, height)
+             fromRect:NSZeroRect
+            operation:NSCompositingOperationSourceOver
+             fraction:1.0
+       respectFlipped:NO
+                hints:nil];
+    [context flushGraphics];
+    [NSGraphicsContext restoreGraphicsState];
+
+    NSUInteger rowBytes = (NSUInteger)width * 3;
+    NSUInteger packedLength = rowBytes * (NSUInteger)height;
+    if (packedLength > (NSUInteger)_dataSize) {
+        if (error) {
+            *error = [NSError errorWithDomain:NSCocoaErrorDomain
+                                         code:NSFileWriteOutOfSpaceError
+                                     userInfo:@{NSLocalizedDescriptionKey: @"The converted image is larger than the keyboard's image buffer."}];
+        }
+        return nil;
+    }
+
+    NSMutableData *deviceData = [NSMutableData dataWithLength:(NSUInteger)_dataSize];
+    const unsigned char *bitmapBytes = bitmap.bitmapData;
+    unsigned char *outputBytes = deviceData.mutableBytes;
+    for (NSInteger row = 0; row < height; row++) {
+        memcpy(outputBytes + ((NSUInteger)row * rowBytes),
+               bitmapBytes + ((NSUInteger)row * bitmap.bytesPerRow),
+               rowBytes);
+    }
+    return deviceData;
 }
 
 @end

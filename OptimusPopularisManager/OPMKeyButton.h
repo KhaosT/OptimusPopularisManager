@@ -18,5 +18,7 @@
 -(NSImage *)currentImage;
 -(void)setText:(NSString *)text;
 -(void)setImage:(NSImage *)newImage;
+- (void)setImageLocally:(NSImage *)newImage;
+- (NSData *)deviceDataForImage:(NSImage *)image error:(NSError **)error;
 
 @end

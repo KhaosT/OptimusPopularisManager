@@ -7,8 +7,9 @@
 //
 
 #import "OPMKeyButtonView.h"
+#import "OPMProfileStore.h"
 
-@interface OPMKeyButtonView ()<NSDraggingSource,NSDraggingDestination,NSPasteboardItemDataProvider>
+@interface OPMKeyButtonView () <NSDraggingDestination>
 
 @end
 
@@ -38,6 +39,13 @@
      --------------------------------------------------------*/
     //so source doesn't have to be the active window
     return YES;
+}
+
+- (void)rightMouseDown:(NSEvent *)event
+{
+    if (self.menu) {
+        [NSMenu popUpContextMenu:self.menu withEvent:event forView:self];
+    }
 }
 
 - (BOOL)performDragOperation:(id <NSDraggingInfo>)sender
@@ -128,62 +136,9 @@
 
 - (void)mouseDown:(NSEvent*)event
 {
-    NSPasteboardItem *pbItem = [NSPasteboardItem new];
-    /* Our pasteboard item will support public.tiff, public.pdf, and our custom UTI (see comment in -draggingEntered)
-     * representations of our data (the image).  Rather than compute both of these representations now, promise that
-     * we will provide either of these representations when asked.  When a receiver wants our data in one of the above
-     * representations, we'll get a call to  the NSPasteboardItemDataProvider protocol method –pasteboard:item:provideDataForType:. */
-    [pbItem setDataProvider:self forTypes:[NSArray arrayWithObjects:NSPasteboardTypeTIFF, NSPasteboardTypePDF, @"org.oltica.optimus", nil]];
-    
-    //create a new NSDraggingItem with our pasteboard item.
-    NSDraggingItem *dragItem = [[NSDraggingItem alloc] initWithPasteboardWriter:pbItem];
-    
-    /* The coordinates of the dragging frame are relative to our view.  Setting them to our view's bounds will cause the drag image
-     * to be the same size as our view.  Alternatively, you can set the draggingFrame to an NSRect that is the size of the image in
-     * the view but this can cause the dragged image to not line up with the mouse if the actual image is smaller than the size of the
-     * our view. */
-    NSRect draggingRect = self.bounds;
-    
-    /* While our dragging item is represented by an image, this image can be made up of multiple images which
-     * are automatically composited together in painting order.  However, since we are only dragging a single
-     * item composed of a single image, we can use the convince method below. For a more complex example
-     * please see the MultiPhotoFrame sample. */
-    [dragItem setDraggingFrame:draggingRect contents:[self image]];
-    
-    //create a dragging session with our drag item and ourself as the source.
-    NSDraggingSession *draggingSession = [self beginDraggingSessionWithItems:[NSArray arrayWithObject:dragItem] event:event source:self];
-    //causes the dragging item to slide back to the source if the drag fails.
-    draggingSession.animatesToStartingPositionsOnCancelOrFail = YES;
-    
-    draggingSession.draggingFormation = NSDraggingFormationNone;
-}
-
-- (void)pasteboard:(NSPasteboard *)pasteboard item:(NSPasteboardItem *)item provideDataForType:(NSString *)type
-{
-    if ( [type compare: NSPasteboardTypeTIFF] == NSOrderedSame ) {
-        
-        //set data for TIFF type on the pasteboard as requested
-        [pasteboard setData:[[self image] TIFFRepresentation] forType:NSPasteboardTypeTIFF];
-        
-    } else if ( [type compare: NSPasteboardTypePDF] == NSOrderedSame ) {
-        
-        //set data for PDF type on the pasteboard as requested
-        [pasteboard setData:[self dataWithPDFInsideRect:[self bounds]] forType:NSPasteboardTypePDF];
-    }
-}
-
-- (NSDragOperation)draggingSession:(NSDraggingSession *)session sourceOperationMaskForDraggingContext:(NSDraggingContext)context
-{
-    switch (context) {
-        case NSDraggingContextOutsideApplication:
-            return NSDragOperationCopy;
-            
-            //by using this fall through pattern, we will remain compatible if the contexts get more precise in the future.
-        case NSDraggingContextWithinApplication:
-        default:
-            return NSDragOperationCopy;
-            break;
-    }
+    [[NSNotificationCenter defaultCenter] postNotificationName:OPMKeyboardKeySelectedNotification
+                                                        object:self
+                                                      userInfo:@{@"key": @(self.tag)}];
 }
 
 @end

@@ -6,6 +6,9 @@
 #import "OPMDeviceManager.h"
 
 NSString * const OPMDeviceManagerErrorDomain = @"org.oltica.OptimusPopularisManager.Device";
+NSString * const OPMDeviceWriteDidCompleteNotification = @"OPMDeviceWriteDidCompleteNotification";
+NSString * const OPMDeviceWritePathKey = @"path";
+NSString * const OPMDeviceWriteErrorKey = @"error";
 
 @implementation OPMDeviceManager
 
@@ -63,7 +66,24 @@ NSString * const OPMDeviceManagerErrorDomain = @"org.oltica.OptimusPopularisMana
     for (NSString *component in components) {
         destinationURL = [destinationURL URLByAppendingPathComponent:component];
     }
-    return [data writeToURL:destinationURL options:NSDataWritingAtomic error:error];
+
+    NSError *writeError = nil;
+    BOOL written = [data writeToURL:destinationURL options:NSDataWritingAtomic error:&writeError];
+    if (error) {
+        *error = writeError;
+    }
+    if (written || ![writeError.domain isEqualToString:OPMDeviceManagerErrorDomain]) {
+        NSMutableDictionary *userInfo = [@{OPMDeviceWritePathKey: relativePath} mutableCopy];
+        if (writeError) {
+            userInfo[OPMDeviceWriteErrorKey] = writeError;
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [[NSNotificationCenter defaultCenter] postNotificationName:OPMDeviceWriteDidCompleteNotification
+                                                                object:self
+                                                              userInfo:userInfo];
+        });
+    }
+    return written;
 }
 
 @end
