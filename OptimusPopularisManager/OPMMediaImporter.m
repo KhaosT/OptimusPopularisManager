@@ -7,7 +7,7 @@
 #import <AVFoundation/AVFoundation.h>
 #import <ImageIO/ImageIO.h>
 
-static NSError *OPMMediaImporterError(NSString *description)
+static NSError *mediaImportError(NSString *description)
 {
     return [NSError errorWithDomain:@"org.oltica.OptimusPopularisManager.MediaImporter"
                                code:1
@@ -20,7 +20,7 @@ static NSError *OPMMediaImporterError(NSString *description)
 {
     if (!url.isFileURL) {
         if (error) {
-            *error = OPMMediaImporterError(@"Select a local image, GIF, or video file.");
+            *error = mediaImportError(@"Select a local image, GIF, or video file.");
         }
         return nil;
     }
@@ -35,7 +35,7 @@ static NSError *OPMMediaImporterError(NSString *description)
 
     NSImage *image = [[NSImage alloc] initWithContentsOfURL:url];
     if (!image && error) {
-        *error = OPMediaImporterError(@"The selected file is not a readable image, GIF, or supported video.");
+        *error = mediaImportError(@"The selected file is not a readable image, GIF, or supported video.");
     }
     return image;
 }
@@ -45,7 +45,7 @@ static NSError *OPMMediaImporterError(NSString *description)
     CGImageSourceRef imageSource = CGImageSourceCreateWithURL((__bridge CFURLRef)url, NULL);
     if (!imageSource) {
         if (error) {
-            *error = OPMediaImporterError(@"The GIF could not be opened.");
+            *error = mediaImportError(@"The GIF could not be opened.");
         }
         return nil;
     }
@@ -54,7 +54,7 @@ static NSError *OPMMediaImporterError(NSString *description)
     CFRelease(imageSource);
     if (!frame) {
         if (error) {
-            *error = OPMediaImporterError(@"The GIF does not contain a readable frame.");
+            *error = mediaImportError(@"The GIF does not contain a readable frame.");
         }
         return nil;
     }
@@ -76,7 +76,7 @@ static NSError *OPMMediaImporterError(NSString *description)
     CGImageRef frame = [imageGenerator copyCGImageAtTime:frameTime actualTime:NULL error:&frameError];
     if (!frame) {
         if (error) {
-            *error = frameError ?: OPMediaImporterError(@"A frame could not be decoded from the video.");
+            *error = frameError ?: mediaImportError(@"A frame could not be decoded from the video.");
         }
         return nil;
     }

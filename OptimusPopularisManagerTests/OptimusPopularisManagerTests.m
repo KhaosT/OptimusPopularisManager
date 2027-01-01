@@ -8,6 +8,7 @@
 
 #import <XCTest/XCTest.h>
 #import "../OptimusPopularisManager/OPMProfileStore.h"
+#import "../OptimusPopularisManager/OPMMediaImporter.h"
 
 @interface OptimusPopularisManagerTests : XCTestCase
 
@@ -82,6 +83,16 @@
     XCTAssertFalse(saved);
     XCTAssertNotNil(error);
     [self removeTestProfile:bundleIdentifier];
+}
+
+- (void)testMediaImporterRejectsRemoteURLs
+{
+    NSError *error = nil;
+    NSImage *image = [OPMMediaImporter imageForMediaAtURL:[NSURL URLWithString:@"https://example.com/image.png"]
+                                                    error:&error];
+
+    XCTAssertNil(image);
+    XCTAssertNotNil(error);
 }
 
 @end
