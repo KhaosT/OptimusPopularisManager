@@ -10,8 +10,6 @@
 		CC00A3BD18A2292D0041BD7A /* Popularis.plist in Resources */ = {isa = PBXBuildFile; fileRef = CC00A3BC18A2292D0041BD7A /* Popularis.plist */; };
 		CC5F3BC218A246BE005A7703 /* keyboard.png in Resources */ = {isa = PBXBuildFile; fileRef = CC5F3BC118A246BE005A7703 /* keyboard.png */; };
 		CC5F3BC418A24D82005A7703 /* background.png in Resources */ = {isa = PBXBuildFile; fileRef = CC5F3BC318A24D82005A7703 /* background.png */; };
-		CCA44C4F18A42A8D0073A17B /* OPMKeyboardControlWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = CCA44C4D18A42A8D0073A17B /* OPMKeyboardControlWindowController.m */; };
-		CCA44C5018A42A8D0073A17B /* OPMKeyboardControlWindowController.xib in Resources */ = {isa = PBXBuildFile; fileRef = CCA44C4E18A42A8D0073A17B /* OPMKeyboardControlWindowController.xib */; };
 		CCB11B9218A31068000AECFE /* OPMUpdateQueue.m in Sources */ = {isa = PBXBuildFile; fileRef = CCB11B9118A31068000AECFE /* OPMUpdateQueue.m */; };
 		CCB407D218A2D09C00A29EE6 /* OPMKeyboardView.m in Sources */ = {isa = PBXBuildFile; fileRef = CCB407D118A2D09C00A29EE6 /* OPMKeyboardView.m */; };
 		CCBE050718A1F5F5008D203D /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CCBE050618A1F5F5008D203D /* Cocoa.framework */; };
@@ -35,6 +33,7 @@
 		CD0000010000000000000010 /* OPMMediaImporter.m in Sources */ = {isa = PBXBuildFile; fileRef = CD0000010000000000000015 /* OPMMediaImporter.m */; };
 		CD0000010000000000000017 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CD0000010000000000000018 /* AVFoundation.framework */; };
 		CD0000010000000000000019 /* CoreMedia.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CD0000010000000000000020 /* CoreMedia.framework */; };
+		CD0000010000000000000021 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CD0000010000000000000022 /* UniformTypeIdentifiers.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -51,9 +50,6 @@
 		CC00A3BC18A2292D0041BD7A /* Popularis.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Popularis.plist; sourceTree = "<group>"; };
 		CC5F3BC118A246BE005A7703 /* keyboard.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = keyboard.png; sourceTree = "<group>"; };
 		CC5F3BC318A24D82005A7703 /* background.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = background.png; sourceTree = "<group>"; };
-		CCA44C4C18A42A8D0073A17B /* OPMKeyboardControlWindowController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = OPMKeyboardControlWindowController.h; sourceTree = "<group>"; };
-		CCA44C4D18A42A8D0073A17B /* OPMKeyboardControlWindowController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = OPMKeyboardControlWindowController.m; sourceTree = "<group>"; };
-		CCA44C4E18A42A8D0073A17B /* OPMKeyboardControlWindowController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = OPMKeyboardControlWindowController.xib; sourceTree = "<group>"; };
 		CCB11B9018A31068000AECFE /* OPMUpdateQueue.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = OPMUpdateQueue.h; sourceTree = "<group>"; };
 		CCB11B9118A31068000AECFE /* OPMUpdateQueue.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = OPMUpdateQueue.m; sourceTree = "<group>"; };
 		CCB407D018A2D09C00A29EE6 /* OPMKeyboardView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = OPMKeyboardView.h; sourceTree = "<group>"; };
@@ -95,6 +91,7 @@
 		CD0000010000000000000015 /* OPMMediaImporter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = OPMMediaImporter.m; sourceTree = "<group>"; };
 		CD0000010000000000000018 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 		CD0000010000000000000020 /* CoreMedia.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMedia.framework; path = System/Library/Frameworks/CoreMedia.framework; sourceTree = SDKROOT; };
+		CD0000010000000000000022 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -105,6 +102,7 @@
 				CCBE050718A1F5F5008D203D /* Cocoa.framework in Frameworks */,
 				CD0000010000000000000017 /* AVFoundation.framework in Frameworks */,
 				CD0000010000000000000019 /* CoreMedia.framework in Frameworks */,
+				CD0000010000000000000021 /* UniformTypeIdentifiers.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -157,6 +155,7 @@
 				CCBE050B18A1F5F5008D203D /* Foundation.framework */,
 				CD0000010000000000000018 /* AVFoundation.framework */,
 				CD0000010000000000000020 /* CoreMedia.framework */,
+				CD0000010000000000000022 /* UniformTypeIdentifiers.framework */,
 			);
 			name = "Other Frameworks";
 			sourceTree = "<group>";
@@ -166,9 +165,6 @@
 			children = (
 				CCBE051818A1F5F5008D203D /* OPMAppDelegate.h */,
 				CCBE051918A1F5F5008D203D /* OPMAppDelegate.m */,
-				CCA44C4C18A42A8D0073A17B /* OPMKeyboardControlWindowController.h */,
-				CCA44C4D18A42A8D0073A17B /* OPMKeyboardControlWindowController.m */,
-				CCA44C4E18A42A8D0073A17B /* OPMKeyboardControlWindowController.xib */,
 				CCB407D018A2D09C00A29EE6 /* OPMKeyboardView.h */,
 				CCB407D118A2D09C00A29EE6 /* OPMKeyboardView.m */,
 				CCE861D118A2F5E600329BE5 /* OPMKeyButtonView.h */,
@@ -307,7 +303,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				CCBE051118A1F5F5008D203D /* InfoPlist.strings in Resources */,
-				CCA44C5018A42A8D0073A17B /* OPMKeyboardControlWindowController.xib in Resources */,
 				CCBE051F18A1F5F5008D203D /* Images.xcassets in Resources */,
 				CC5F3BC418A24D82005A7703 /* background.png in Resources */,
 				CC5F3BC218A246BE005A7703 /* keyboard.png in Resources */,
@@ -342,7 +337,6 @@
 				CD0000010000000000000009 /* OPMMacroEditorWindowController.m in Sources */,
 				CD0000010000000000000010 /* OPMMediaImporter.m in Sources */,
 				CCBE051A18A1F5F5008D203D /* OPMAppDelegate.m in Sources */,
-				CCA44C4F18A42A8D0073A17B /* OPMKeyboardControlWindowController.m in Sources */,
 				CCBE053C18A1F61E008D203D /* OPMKeyButton.m in Sources */,
 				CCB11B9218A31068000AECFE /* OPMUpdateQueue.m in Sources */,
 			);
@@ -480,6 +474,7 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "OptimusPopularisManager/OptimusPopularisManager-Prefix.pch";
 				INFOPLIST_FILE = "OptimusPopularisManager/OptimusPopularisManager-Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = org.oltica.OptimusPopularisManager;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				WRAPPER_EXTENSION = app;
 			};
@@ -493,6 +488,7 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "OptimusPopularisManager/OptimusPopularisManager-Prefix.pch";
 				INFOPLIST_FILE = "OptimusPopularisManager/OptimusPopularisManager-Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = org.oltica.OptimusPopularisManager;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				WRAPPER_EXTENSION = app;
 			};

@@ -12,6 +12,7 @@
 #import "OPMKeyButton.h"
 #import "OPMProfileStore.h"
 #import "OPMMediaImporter.h"
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 @interface OPMKeyboardView (){
     NSMutableDictionary *_keyImageDict;
@@ -99,7 +100,14 @@
     NSOpenPanel *panel = [NSOpenPanel openPanel];
     panel.canChooseFiles = YES;
     panel.canChooseDirectories = NO;
-    panel.allowedFileTypes = @[@"png", @"jpg", @"jpeg", @"gif", @"tif", @"tiff", @"bmp", @"heic", @"mov", @"mp4", @"m4v"];
+    if (@available(macOS 12.0, *)) {
+        panel.allowedContentTypes = @[UTTypeImage, UTTypeMovie];
+    } else {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+        panel.allowedFileTypes = @[@"png", @"jpg", @"jpeg", @"gif", @"tif", @"tiff", @"bmp", @"heic", @"mov", @"mp4", @"m4v"];
+#pragma clang diagnostic pop
+    }
     panel.prompt = @"Import";
     if ([panel runModal] != NSModalResponseOK || !panel.URL) {
         return;

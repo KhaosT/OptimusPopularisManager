@@ -60,7 +60,7 @@
     [[NSColor blackColor] setFill];
     [textPath fill];
     NSMutableParagraphStyle* textStyle = [[NSMutableParagraphStyle defaultParagraphStyle] mutableCopy];
-    [textStyle setAlignment: NSCenterTextAlignment];
+    [textStyle setAlignment: NSTextAlignmentCenter];
     
     NSDictionary* textFontAttributes = [NSDictionary dictionaryWithObjectsAndKeys:
                                         font, NSFontAttributeName,
